@@ -1,0 +1,151 @@
+Local verification of the submitted Lean sources
+Fresh project build products, pre-existing pinned toolchain and dependency caches.
+The initial single-process invocation with nine arguments exited 139. It did
+not produce a replay result. A retry with one Lean worker also exited 139.
+For the validated run below each of the nine modules has a separate process.
+Intentional negative controls follow the successful proof checks.
+$ python3 -B scripts/check.py --before-packaging
+Challenge.lean  112 lines  4446 bytes  OK
+Keith/Asymptotic.lean  111 lines  4975 bytes  OK
+Keith/Basic.lean  45 lines  1609 bytes  OK
+Keith/Coding.lean  160 lines  6905 bytes  OK
+Keith/Growth.lean  136 lines  4861 bytes  OK
+Keith/Legacy.lean  59 lines  2423 bytes  OK
+Keith/Series.lean  95 lines  4576 bytes  OK
+Keith/Sign.lean  100 lines  4614 bytes  OK
+Solution.lean  91 lines  4233 bytes  OK
+9 modules, no symlinks, no forbidden text on the proof side
+$ lean --version
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+exit 0
+$ lake --version
+Lake version 5.0.0-src+611c117 (Lean version 4.36.0)
+exit 0
+$ lake --wfail build
+✔ [4166/4186] Built Keith.Basic (1.2s)
+✔ [4168/4186] Built Challenge (1.8s)
+✔ [4169/4186] Built Keith.Series (2.2s)
+✔ [4170/4186] Built Keith.Sign (1.6s)
+✔ [4172/4186] Built Keith.Asymptotic (2.0s)
+✔ [4177/4186] Built Keith.Growth (1.5s)
+✔ [4179/4186] Built Keith.Legacy (2.7s)
+✔ [4181/4186] Built Keith.Coding (1.6s)
+✔ [4184/4186] Built Solution (2.0s)
+Build completed successfully (4186 jobs).
+exit 0
+$ git -C .lake/packages/mathlib rev-parse HEAD
+fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+exit 0
+$ git -C .lake/packages/plausible rev-parse HEAD
+054b228ce0ac61d767c6e71ba73a24728f191b72
+exit 0
+$ git -C .lake/packages/LeanSearchClient rev-parse HEAD
+4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9
+exit 0
+$ git -C .lake/packages/importGraph rev-parse HEAD
+8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0
+exit 0
+$ git -C .lake/packages/proofwidgets rev-parse HEAD
+2f0f3520daeac2d9310ff25b7a877a0e5cdaa203
+exit 0
+$ git -C .lake/packages/aesop rev-parse HEAD
+66ff77cf0c4c898799e4b94d14db55f7a02d0c5a
+exit 0
+$ git -C .lake/packages/Qq rev-parse HEAD
+ff055a2fcc835935e0ae607339b455a5f5896b4b
+exit 0
+$ git -C .lake/packages/batteries rev-parse HEAD
+b4b25a3886a16daacaf6615c2eea7170a6e8f458
+exit 0
+$ git -C .lake/packages/Cli rev-parse HEAD
+50810f72af7618bee62fe9800dc26e806c188703
+exit 0
+$ lake env leanchecker --verbose Challenge
+replaying Challenge
+exit 0
+$ lake env leanchecker --verbose Keith.Asymptotic
+replaying Keith.Asymptotic
+exit 0
+$ lake env leanchecker --verbose Keith.Basic
+replaying Keith.Basic
+exit 0
+$ lake env leanchecker --verbose Keith.Coding
+replaying Keith.Coding
+exit 0
+$ lake env leanchecker --verbose Keith.Growth
+replaying Keith.Growth
+exit 0
+$ lake env leanchecker --verbose Keith.Legacy
+replaying Keith.Legacy
+exit 0
+$ lake env leanchecker --verbose Keith.Series
+replaying Keith.Series
+exit 0
+$ lake env leanchecker --verbose Keith.Sign
+replaying Keith.Sign
+exit 0
+$ lake env leanchecker --verbose Solution
+replaying Solution
+exit 0
+Kernel replay complete for all 9 modules
+$ lake env lean -DwarningAsError=true /tmp/tmp2wishrbj/Audit.lean
+'KeithNumber.keith_count_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KeithNumber.keith_count_decimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KeithNumber.keith_count_ternary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KeithNumber.keith_count_binary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KeithNumber.keith_bound_improvement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KeithNumber.keith_counting_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KeithNumber.klazar_luca_keith_counting_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KeithNumber.keith_negative_powers_summable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KeithNumber.keith_reciprocals_summable' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
+All 9 selected proofs use exactly the three permitted axioms
+$ lake env lean -DwarningAsError=true /tmp/tmp2wishrbj/Mutant.lean
+exit 0
+Negative control: decimal base 5 changed to 4
+$ lake env lean -DwarningAsError=true /tmp/tmp2wishrbj/Mutant.lean
+/tmp/tmp2wishrbj/Mutant.lean:24:2: error: Type mismatch
+  (keith_count_base 10 k 7 (of_decide_eq_true (id (Eq.refl true))) hk (of_decide_eq_true (id (Eq.refl true)))
+      (of_decide_eq_true (id (Eq.refl true)))).right
+has type
+  {N | IsKeithNumberBase 10 N ∧ (Nat.digits 10 N).length = k}.ncard ≤ 7 * (k + 1) * ((10 + 1) / 2) ^ k
+but is expected to have type
+  {N | IsKeithNumber N ∧ (Nat.digits 10 N).length = k}.ncard ≤ 7 * (k + 1) * 4 ^ k
+/tmp/tmp2wishrbj/Mutant.lean:59:28: error: Application type mismatch: The argument
+  keith_count_decimal
+has type
+  ∀ (k : ℕ), 2 ≤ k → {N | IsKeithNumber N ∧ (Nat.digits 10 N).length = k}.ncard ≤ 7 * (k + 1) * 4 ^ k
+but is expected to have type
+  ∀ (k : ℕ), 2 ≤ k → {N | IsKeithNumber N ∧ (Nat.digits 10 N).length = k}.ncard ≤ 7 * (k + 1) * 5 ^ k
+in the application
+  cumulative_of_count keith_count_decimal
+/tmp/tmp2wishrbj/Mutant.lean:77:47: error: Application type mismatch: The argument
+  keith_count_decimal
+has type
+  ∀ (k : ℕ), 2 ≤ k → {N | IsKeithNumber N ∧ (Nat.digits 10 N).length = k}.ncard ≤ 7 * (k + 1) * 4 ^ k
+but is expected to have type
+  ∀ (k : ℕ),
+    2 ≤ k → {N | IsKeithNumberBase 10 N ∧ (Nat.digits 10 N).length = k}.ncard ≤ 7 * (k + 1) * ((10 + 1) / 2) ^ k
+in the application
+  summable_of_count 10 7 ?m.98 keith_count_decimal
+exit 1
+Confirmed rejection: decimal base 5 changed to 4
+Negative control: insufficient Fibonacci offset 6
+$ lake env lean -DwarningAsError=true /tmp/tmp2wishrbj/Mutant.lean
+/tmp/tmp2wishrbj/Mutant.lean:24:64: error: Tactic `decide` proved that the proposition
+  2 * 10 ≤ Nat.fib (6 + 1)
+is false
+exit 1
+Confirmed rejection: insufficient Fibonacci offset 6
+$ python3 -B audit/keith/verify.py
+local algebra OK; decimal < 100000: 24
+exit 0
+$ python3 -B audit/keith/crosscheck.py
+base 2 through 11 digits, hits 17
+base 3 through 8 digits, hits 17
+base 10 through 5 digits, hits 24
+exit 0
+$ python3 -B audit/keith/tamper.py
+rejected 52 mutations
+exit 0
+PASS. Run lake comparator separately for the sandboxed comparison.

@@ -1,0 +1,44 @@
+ZIP member and CRC checks passed for 28 regular files at project-relative paths.
+Extracted in an independent directory. Symbolic links 0. All files matched the source tree.
+$ sha256sum --strict --check SHA256SUMS
+.gitignore: OK
+Challenge.lean: OK
+Keith/Asymptotic.lean: OK
+Keith/Basic.lean: OK
+Keith/Coding.lean: OK
+Keith/Growth.lean: OK
+Keith/Legacy.lean: OK
+Keith/Series.lean: OK
+Keith/Sign.lean: OK
+LICENSE: OK
+README.md: OK
+Solution.lean: OK
+audit/keith/certificate.json: OK
+audit/keith/crosscheck.py: OK
+audit/keith/proof.md: OK
+audit/keith/tamper.py: OK
+audit/keith/verify.py: OK
+comparator.json: OK
+formalization.yaml: OK
+lake-manifest.json: OK
+lakefile.toml: OK
+lean-toolchain: OK
+scripts/check.py: OK
+verification/archive.log: OK
+verification/checks.log: OK
+verification/comparator.log: OK
+verification/provenance.log: OK
+exit 0
+$ python3 -B scripts/check.py --files-only
+Challenge.lean  112 lines  4446 bytes  OK
+Keith/Asymptotic.lean  111 lines  4975 bytes  OK
+Keith/Basic.lean  45 lines  1609 bytes  OK
+Keith/Coding.lean  160 lines  6905 bytes  OK
+Keith/Growth.lean  136 lines  4861 bytes  OK
+Keith/Legacy.lean  59 lines  2423 bytes  OK
+Keith/Series.lean  95 lines  4576 bytes  OK
+Keith/Sign.lean  100 lines  4614 bytes  OK
+Solution.lean  91 lines  4233 bytes  OK
+9 modules, no symlinks, no forbidden text on the proof side
+All 27 payload hashes verified
+exit 0

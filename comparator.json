@@ -1,0 +1,20 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "KeithNumber.keith_count_base",
+    "KeithNumber.keith_count_decimal",
+    "KeithNumber.keith_count_ternary",
+    "KeithNumber.keith_count_binary",
+    "KeithNumber.keith_bound_improvement",
+    "KeithNumber.keith_counting_bound",
+    "KeithNumber.klazar_luca_keith_counting_bound",
+    "KeithNumber.keith_negative_powers_summable",
+    "KeithNumber.keith_reciprocals_summable"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

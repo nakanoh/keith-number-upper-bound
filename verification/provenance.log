@@ -1,0 +1,20 @@
+Input archive SHA256 matches the supplied identifier ba7397012b73e3365d248c63d22851eba588610e046babe8f1109b886d3eb651
+Validated input manifest entries 53
+Byte-identical 9fcf70d2b3199dae0408a00fc5618266e2adadeca601428320157a62ebae5848 audit/keith/certificate.json
+Byte-identical ae08bd6820500d53283a869940f7721bb09b6f6d56a9bf50b1c5941b2888dfb7 audit/keith/crosscheck.py
+Byte-identical fc5c0a23b44e5d8fa43851ca762ba1f3dddf77adadab7670d1ab71504ae0fd93 audit/keith/proof.md
+Byte-identical eb17152c60ae1cd2c30bbaf4b2ffbea43b2a2798d2980e299439416696097926 audit/keith/tamper.py
+Byte-identical 3616a51621e3154f68a6d268a466297362e2a56f007c829d8a6428978ed0c001 audit/keith/verify.py
+google-deepmind/formal-conjectures d3dbc6f0a6e87ee69238d653b045db30ca5a6c63
+FormalConjectures/Wikipedia/KeithNumber.lean
+GitHub blob d5e611c82372266a5073550a8c2e1f0a909c2a6d
+SHA256 3b8ea8f877acaaa0046084dfc61b8e9f52b98dbe7c62c33f0dee587e0213810d
+Challenge.lean matches all three definitions and docstrings byte for byte
+Keith/Basic.lean matches all three definitions and docstrings byte for byte
+Historical counting theorem name and type match upstream byte for byte
+Challenge and Solution have identical source statements for all 9 theorems
+Metadata PASS https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+Schema SHA256 69377af4b43a5eadc5525b43567b2ebf78f03864edb77d9b05ed10a9e497201c
+Configuration, declared results, proof scope and Apache-2.0 text PASS
+Pinned Mathlib and all transitive Git URLs and revisions match the Mathlib manifest
+Build inputs, replay script and supplementary data match the clean test tree byte for byte

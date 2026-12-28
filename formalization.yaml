@@ -1,0 +1,112 @@
+version: "v0.4"
+
+project:
+  name: "A digit-pairing bound for Keith numbers"
+  description: >-
+    For every base b at least two and every digit length k at least two,
+    the number of base-b Keith integers of length k is at most
+    M(k+1) ceil(b/2)^k whenever M is positive and F_(M+1) is at least 2b.
+    In decimal the bound is 7(k+1)5^k. The cumulative count through x is
+    O(x^(log(5)/log(10)) log x). The series of negative s-th powers
+    converges for s greater than log(5)/log(10) in decimal, and the
+    reciprocal series converges in each fixed base.
+  license: "Apache-2.0"
+  authors: ["なかの"]
+  responsible_maintainers: ["なかの"]
+
+repository:
+  role: "substantive-development"
+
+classification:
+  arxiv: ["math.NT"]
+  msc2020: ["11B37", "11A63"]
+
+sources:
+  - title: "Keith 数の個数に対する指数の改善"
+    type: "research note"
+    id: "FC-scout-batch14-wiki-books-20261228.zip, SHA256 ba7397012b73e3365d248c63d22851eba588610e046babe8f1109b886d3eb651"
+    location: "audit/keith/proof.md"
+    relationship: "formalizes"
+    note: "The accompanying JSON and Python files are independent finite checks."
+  - title: "Keith numbers, Formal Conjectures"
+    authors: ["The Formal Conjectures Authors"]
+    type: "formalization"
+    location: "https://github.com/google-deepmind/formal-conjectures/blob/d3dbc6f0a6e87ee69238d653b045db30ca5a6c63/FormalConjectures/Wikipedia/KeithNumber.lean"
+    license: "Apache-2.0"
+    relationship: "adapts"
+    note: "The three definitions and the type of the historical counting theorem are retained."
+  - title: "Counting Keith Numbers"
+    authors: ["Martin Klazar", "Florian Luca"]
+    type: "article"
+    id: "Journal of Integer Sequences 10 (2007), Article 07.2.2"
+    location: "https://cs.uwaterloo.ca/journals/JIS/VOL10/Klazar/klazar15.html"
+    relationship: "independently-proves"
+    note: "The weaker original counting bound is derived from the present estimate."
+
+related_formalizations:
+  - id: "https://github.com/vincentkoc/solved-conjectures/pull/1061"
+    relationship: "independent"
+    note: >-
+      Comparison with the bound 1440 k^2 8^k for k at least 128 stated at
+      head c35f9c327822dfb1f311eeeb28ee4d3651cb6c30. No proof from that PR is imported.
+  - id: "https://github.com/ChironTheCentaur/formal-conjectures-proofs/blob/65f4606f5908eb8569a9fb5ef2995eba566bf2a7/FormalConjecturesProofs/KeithNumberFC.lean"
+    relationship: "independent"
+    note: "Earlier proof of the Klazar–Luca bound, PALOMAR-2026-12-07-000059."
+
+status:
+  scope: >-
+    The nine Solution theorems and their supporting lemmas are proved.
+    The independent Challenge template is excluded from the proof counts.
+    The proof establishes sufficient convergence ranges. Decimal infinitude,
+    the exact critical exponent and convergence at the endpoint are left open.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+  main_results:
+    - declaration: "KeithNumber.keith_count_decimal"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "Lean 4, Mathlib, Lake, leanchecker, con-ron and Python"
+      prompting_notes: "Formalize the supplied injection and retain the pinned Keith predicates."
+  spend_usd: "not tracked"
+  notes: >-
+    The project owner supplied the research note, scope and validation requirements.
+    Codex agents wrote the Lean development, prepared metadata and ran local checks.
+
+fidelity:
+  divergences: >-
+    The internal term index starts at zero for the first window sum. Encoding uses
+    the original one-based time. The second coefficient derivation and finite
+    numerical tests are included as supplementary material. The Lean proof uses
+    the primary induction and is independent of these computations.
+
+review:
+  status: "agent-reviewed"
+  notes: >-
+    Local checks include a statement comparison and kernel replay. The local
+    sandbox could not start. The supplementary Comparator checks ran without
+    bubblewrap. No independent human review or registry decision is claimed.
+
+alignment:
+  namespace: "KeithNumber"
+  statements:
+    - {source: "General bound", lean: "KeithNumber.keith_count_base", module: "Solution", status: "proved"}
+    - {source: "Decimal bound", lean: "KeithNumber.keith_count_decimal", module: "Solution", status: "proved"}
+    - {source: "Ternary bound", lean: "KeithNumber.keith_count_ternary", module: "Solution", status: "proved"}
+    - {source: "Binary instance", lean: "KeithNumber.keith_count_binary", module: "Solution", status: "proved"}
+    - {source: "Numerical comparison with PR 1061", lean: "KeithNumber.keith_bound_improvement", module: "Solution", status: "proved"}
+    - {source: "Cumulative estimate", lean: "KeithNumber.keith_counting_bound", module: "Solution", status: "proved"}
+    - {source: "Formal Conjectures counting theorem", lean: "KeithNumber.klazar_luca_keith_counting_bound", module: "Solution", status: "proved"}
+    - {source: "Decimal negative powers", lean: "KeithNumber.keith_negative_powers_summable", module: "Solution", status: "proved"}
+    - {source: "Reciprocals in all bases", lean: "KeithNumber.keith_reciprocals_summable", module: "Solution", status: "proved"}
+
+acknowledgements: "The Formal Conjectures Authors, the Lean and Mathlib communities, and the authors of the cited results."
