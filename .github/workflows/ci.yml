@@ -44,7 +44,7 @@ jobs:
         run: |
           test -z "$(find . -path ./.git -prune -o -type l -print -quit)"
           test "$(git ls-files -s | awk '$1 != "100644" {n++} END {print n+0}')" = 0
-          test "$(head -n 27 SHA256SUMS | sha256sum | cut -d' ' -f1)" = 34c5b99c38ac4a900a9274f10dd90dd68c788a4342bc3d5cbfd358e09d5fa3e6
+          test "$(head -n 27 SHA256SUMS | sha256sum | cut -d' ' -f1)" = d1735c6208bba2106d4d683ca48349118a2e7bc661a5d09a25d886d724a4892d
           test "$(wc -l < SHA256SUMS)" = 28
           sha256sum --strict --check SHA256SUMS
           python3 -B scripts/check.py --files-only

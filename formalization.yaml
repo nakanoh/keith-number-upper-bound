@@ -11,8 +11,8 @@ project:
     converges for s greater than log(5)/log(10) in decimal, and the
     reciprocal series converges in each fixed base.
   license: "Apache-2.0"
-  authors: ["なかの"]
-  responsible_maintainers: ["なかの"]
+  authors: ["Hirofumi Nakano"]
+  responsible_maintainers: ["Hirofumi Nakano"]
 
 repository:
   role: "substantive-development"
