@@ -12,7 +12,7 @@ permissions:
 jobs:
   verify:
     name: Lean 4.36.0 and sandboxed Comparator
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     timeout-minutes: 45
     defaults:
       run:
@@ -60,7 +60,7 @@ jobs:
       - name: Check Bubblewrap and isolated namespaces
         run: |
           if ! test -x /usr/bin/bwrap; then
-            sudo apt-get update -qq
+            sudo apt-get -o Acquire::Retries=3 update -qq
             sudo apt-get install -y --no-install-recommends bubblewrap
           fi
           /usr/bin/bwrap --version
