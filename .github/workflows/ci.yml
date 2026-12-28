@@ -1,0 +1,152 @@
+name: Keith number verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Lean 4.36.0 and sandboxed Comparator
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      LEAN_NUM_THREADS: "2"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - name: Check out the complete history
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Scan history and working tree with Gitleaks
+        run: |
+          cd "$RUNNER_TEMP"
+          file=gitleaks_8.30.1_linux_x64.tar.gz
+          curl --fail --location --retry 4 -sS -o "$file" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/$file"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $file" | sha256sum --check -
+          tar -xzf "$file" gitleaks
+          cd "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/gitleaks" version
+          "$RUNNER_TEMP/gitleaks" git --redact --log-opts="--all" .
+          "$RUNNER_TEMP/gitleaks" dir --redact .
+
+      - name: Check original hashes, file types, modules, sizes and Comparator policy
+        run: |
+          test -z "$(find . -path ./.git -prune -o -type l -print -quit)"
+          test "$(git ls-files -s | awk '$1 != "100644" {n++} END {print n+0}')" = 0
+          test "$(head -n 27 SHA256SUMS | sha256sum | cut -d' ' -f1)" = 34c5b99c38ac4a900a9274f10dd90dd68c788a4342bc3d5cbfd358e09d5fa3e6
+          test "$(wc -l < SHA256SUMS)" = 28
+          sha256sum --strict --check SHA256SUMS
+          python3 -B scripts/check.py --files-only
+          test "$(git ls-files '*.lean' | wc -l)" = 9
+          test "$(wc -l < Challenge.lean)" = 112
+          test "$(wc -c < Challenge.lean)" = 4446
+          test "$(grep -c '^  sorry$' Challenge.lean)" = 9
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.36.0
+          test "$(jq -r '.packages[]|select(.name=="mathlib")|.rev' lake-manifest.json)" = fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+          echo "PASS: 27 original hashes, 1 workflow, 0 symlinks, 9 modules, 9 challenge holes."
+          echo "PASS: 0 banned tokens in proofs, 4 Comparator keys, 9 pinned theorem names and 3 allowed axioms."
+
+      - name: Check Bubblewrap and isolated namespaces
+        run: |
+          if ! test -x /usr/bin/bwrap; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends bubblewrap
+          fi
+          /usr/bin/bwrap --version
+          /usr/bin/bwrap --ro-bind / / --unshare-all --new-session --die-with-parent \
+            --clearenv -- /usr/bin/true
+          echo "Bubblewrap namespace check passed"
+
+      - name: Install pinned Lean and fetch the required Mathlib cache
+        run: |
+          mkdir -p "$RUNNER_TEMP/lean"
+          curl -fsSL --retry 4 -o "$RUNNER_TEMP/lean.tar.zst" \
+            https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP/lean" --strip-components=1
+          rm "$RUNNER_TEMP/lean.tar.zst"
+          export PATH="$RUNNER_TEMP/lean/bin:$PATH"
+          echo "$RUNNER_TEMP/lean/bin" >> "$GITHUB_PATH"
+          lean --version | tee "$RUNNER_TEMP/lean-version"
+          grep -Fq 'version 4.36.0,' "$RUNNER_TEMP/lean-version"
+          lake --version
+          mkdir -p .lake/packages
+          while read -r name url rev; do
+            dir=".lake/packages/$name"
+            git init -q "$dir"
+            git -C "$dir" remote add origin "$url"
+            git -C "$dir" fetch -q --depth=1 --no-tags origin "$rev"
+            git -C "$dir" checkout -q --detach FETCH_HEAD
+            test "$(git -C "$dir" rev-parse HEAD)" = "$rev"
+            echo "$name $rev"
+          done < <(jq -r '.packages[] | [.name,.url,.rev] | @tsv' lake-manifest.json)
+          mapfile -t mods < <(awk '/^(public )?import Mathlib\./{print $NF}' *.lean Keith/*.lean | sort -u)
+          test "${#mods[@]}" -gt 0
+          lake exe cache get "${mods[@]}"
+          git diff --exit-code -- lake-manifest.json lakefile.toml lean-toolchain
+
+      - name: Build with warnings fatal
+        run: |
+          lake --wfail build 2>&1 | tee "$RUNNER_TEMP/build.log"
+          if grep -Ei '\b(warning|error):' "$RUNNER_TEMP/build.log"; then exit 1; fi
+
+      - name: Replay nine modules in separate leanchecker processes
+        run: |
+          count=0
+          for file in Challenge.lean Keith/*.lean Solution.lean; do
+            name="${file%.lean}"
+            name="${name//\//.}"
+            lake env leanchecker --verbose "$name" | tee "$RUNNER_TEMP/replay.log"
+            grep -Fxq "replaying $name" "$RUNNER_TEMP/replay.log"
+            echo "PASS $name"
+            count=$((count+1))
+          done
+          test "$count" -eq 9
+          echo "leanchecker 9/9 PASS"
+
+      - name: Audit the axioms of all nine Solution theorems
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, re, subprocess
+          cfg = json.load(open("comparator.json"))
+          names = cfg["theorem_names"]
+          probe = pathlib.Path(os.environ["RUNNER_TEMP"]) / "Audit.lean"
+          probe.write_text("module\nimport Solution\n" + "".join("#print axioms " + n + "\n" for n in names))
+          output = subprocess.check_output(["lake","env","lean","-DwarningAsError=true",str(probe)], text=True)
+          print(output)
+          reports = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", output)
+          if [n for n,_ in reports] != names or len(reports) != 9:
+              raise SystemExit("Missing or unexpected theorem")
+          for n,deps in reports:
+              if set(deps.split(", ")) != set(cfg["permitted_axioms"]):
+                  raise SystemExit("Unexpected dependencies for " + n)
+          print("Standard axioms only, 9/9 PASS")
+          PY
+
+      - name: Run sandboxed lake comparator for all nine theorems
+        env:
+          COMPARATOR_BWRAP: /usr/bin/bwrap
+        run: |
+          bwrap --version
+          log="$RUNNER_TEMP/comparator.log"
+          lake comparator 2>&1 | tee "$log"
+          grep -Fq "Lean default kernel accepts the solution" "$log"
+          grep -Fq "Your solution is okay!" "$log"
+          if grep -Fq "Sandbox disabled" "$log"; then exit 1; fi
+          while read -r theorem; do
+            grep -F 'from Challenge' "$log" | grep -Fq "$theorem"
+            grep -F 'from Solution' "$log" | grep -Fq "$theorem"
+            echo "ACCEPTED $theorem"
+          done < <(jq -r '.theorem_names[]' comparator.json)
+          echo "Sandboxed lake comparator 9/9 PASS"
+          git diff --exit-code
